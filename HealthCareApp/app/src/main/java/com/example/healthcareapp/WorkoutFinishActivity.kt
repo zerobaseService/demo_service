@@ -55,6 +55,7 @@ class WorkoutFinishActivity : AppCompatActivity() {
     private var journalId: Long = -1L
     private var workoutDate: String = ""
     private var startedAt: String = ""
+    private var folderId: Long = -1L
     private var exercises: List<ExerciseRecord> = emptyList()
     private val uploadedImageUrls = mutableListOf<String>()
 
@@ -94,6 +95,7 @@ class WorkoutFinishActivity : AppCompatActivity() {
         journalId = intent.getLongExtra("JOURNAL_ID", -1L)
         workoutDate = intent.getStringExtra("WORKOUT_DATE") ?: ""
         startedAt = intent.getStringExtra("STARTED_AT") ?: ""
+        folderId = intent.getLongExtra("FOLDER_ID", -1L)
 
         @Suppress("UNCHECKED_CAST")
         exercises = (intent.getSerializableExtra("EXERCISES") as? ArrayList<ExerciseRecord>) ?: emptyList()
@@ -278,6 +280,7 @@ class WorkoutFinishActivity : AppCompatActivity() {
             workoutDate = resolvedWorkoutDate,
             startedAt = resolvedStartedAt,
             totalDurationSeconds = totalSeconds,
+            folderId = if (folderId == -1L) null else folderId,
             postCondition = postCondition,
             painRecords = painRecords,
             exercises = exerciseDtos,
