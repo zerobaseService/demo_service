@@ -9,6 +9,8 @@ import com.example.zero.healthcare.Entity.journal.PainTiming;
 import com.example.zero.healthcare.Entity.User;
 import com.example.zero.healthcare.Entity.journal.WorkoutJournal;
 import com.example.zero.healthcare.dto.journal.PostConditionDto;
+import com.example.zero.healthcare.dto.journal.PreConditionDto;
+import com.example.zero.healthcare.Entity.journal.JournalPreCondition;
 import com.example.zero.healthcare.repository.JournalRepository;
 import com.example.zero.healthcare.repository.UserRepository;
 import jakarta.persistence.EntityManager;
@@ -54,6 +56,14 @@ class JournalRepositoryTest {
         return WorkoutJournal.builder()
                 .authorId(authorId)
                 .workoutDate(workoutDate)
+                .build();
+    }
+
+    private WorkoutJournal buildJournalInFolder(Long authorId, LocalDate workoutDate, Long folderId) {
+        return WorkoutJournal.builder()
+                .authorId(authorId)
+                .workoutDate(workoutDate)
+                .folderId(folderId)
                 .build();
     }
 
@@ -289,10 +299,83 @@ class JournalRepositoryTest {
         em.clear();
 
         java.util.Optional<WorkoutJournal> result = journalRepository
-                .findFirstPreOnlyJournal(user.getId(), date);
+                .findFirstPreOnlyJournal(user.getId(), null, date);
 
         assertThat(result).isPresent();
         assertThat(result.get().getId()).isEqualTo(second.getId());
+    }
+
+    private PreConditionDto validPreConditionDto() {
+        PreConditionDto dto = new PreConditionDto();
+        dto.setJointMusclePain(5);
+        dto.setSleepHours(7);
+        dto.setSleepQuality(6);
+        dto.setPreviousFatigue(4);
+        dto.setOverallCondition(8);
+        return dto;
+    }
+
+    @Test
+    @DisplayName("preCondition이 있고 soft delete된 일지(컨디션 체크 생성 후 삭제 시나리오)는 findFirstPreOnlyJournal에서 제외된다")
+    void findFirstPreOnly_excludesSoftDeleted_withPreCondition() {
+        User user = saveUser();
+        LocalDate date = LocalDate.of(2026, 4, 20);
+
+        WorkoutJournal journalWithPre = buildJournal(user.getId(), date);
+        JournalPreCondition pre = JournalPreCondition.of(journalWithPre, validPreConditionDto());
+        journalWithPre.setPreCondition(pre);
+        WorkoutJournal saved = journalRepository.save(journalWithPre);
+        em.flush();
+
+        journalRepository.softDeleteById(saved.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        java.util.Optional<WorkoutJournal> result = journalRepository
+                .findFirstPreOnlyJournal(user.getId(), null, date);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisplayName("soft delete된 PRE-only 일지는 findFirstPreOnlyJournal 결과에서 제외된다")
+    void findFirstPreOnly_excludesSoftDeletedPreOnlyJournal() {
+        User user = saveUser();
+        LocalDate date = LocalDate.of(2026, 4, 20);
+
+        WorkoutJournal journal = journalRepository.save(buildJournal(user.getId(), date));
+        em.flush();
+
+        journalRepository.softDeleteById(journal.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        java.util.Optional<WorkoutJournal> result = journalRepository
+                .findFirstPreOnlyJournal(user.getId(), null, date);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisplayName("같은 날 PRE-only 일지 2건 중 1건을 soft delete하면 남은 활성 일지가 반환된다")
+    void findFirstPreOnly_excludesSoftDeleted_returnsActiveOne() {
+        User user = saveUser();
+        LocalDate date = LocalDate.of(2026, 4, 20);
+
+        WorkoutJournal toDelete = journalRepository.save(buildJournal(user.getId(), date));
+        em.flush();
+        WorkoutJournal active = journalRepository.save(buildJournal(user.getId(), date));
+        em.flush();
+
+        journalRepository.softDeleteById(toDelete.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        java.util.Optional<WorkoutJournal> result = journalRepository
+                .findFirstPreOnlyJournal(user.getId(), null, date);
+
+        assertThat(result).isPresent();
+        assertThat(result.get().getId()).isEqualTo(active.getId());
     }
 
     @Test
@@ -309,7 +392,74 @@ class JournalRepositoryTest {
         em.clear();
 
         java.util.Optional<WorkoutJournal> result = journalRepository
-                .findFirstPreOnlyJournal(user.getId(), date);
+                .findFirstPreOnlyJournal(user.getId(), null, date);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisplayName("folderId를 지정하면 해당 폴더의 PRE-only 일지만 반환한다")
+    void findFirstPreOnly_withFolderId_returnsOnlyJournalInFolder() {
+        User user = saveUser();
+        LocalDate date = LocalDate.of(2026, 4, 20);
+        Long folderId = 100L;
+
+        WorkoutJournal inFolder = journalRepository.save(buildJournalInFolder(user.getId(), date, folderId));
+        em.flush();
+        em.clear();
+
+        java.util.Optional<WorkoutJournal> result = journalRepository
+                .findFirstPreOnlyJournal(user.getId(), folderId, date);
+
+        assertThat(result).isPresent();
+        assertThat(result.get().getId()).isEqualTo(inFolder.getId());
+    }
+
+    @Test
+    @DisplayName("folderId 지정 시 다른 폴더의 일지는 제외된다")
+    void findFirstPreOnly_withFolderId_excludesJournalFromDifferentFolder() {
+        User user = saveUser();
+        LocalDate date = LocalDate.of(2026, 4, 20);
+
+        journalRepository.save(buildJournalInFolder(user.getId(), date, 200L));
+        em.flush();
+        em.clear();
+
+        java.util.Optional<WorkoutJournal> result = journalRepository
+                .findFirstPreOnlyJournal(user.getId(), 100L, date);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisplayName("folderId가 null이면 폴더 미지정(unfiled) 일지를 반환한다")
+    void findFirstPreOnly_withNullFolderId_returnsUnfiledJournal() {
+        User user = saveUser();
+        LocalDate date = LocalDate.of(2026, 4, 20);
+
+        WorkoutJournal unfiled = journalRepository.save(buildJournal(user.getId(), date));
+        em.flush();
+        em.clear();
+
+        java.util.Optional<WorkoutJournal> result = journalRepository
+                .findFirstPreOnlyJournal(user.getId(), null, date);
+
+        assertThat(result).isPresent();
+        assertThat(result.get().getId()).isEqualTo(unfiled.getId());
+    }
+
+    @Test
+    @DisplayName("folderId가 null이면 폴더가 지정된 일지는 제외된다")
+    void findFirstPreOnly_withNullFolderId_excludesJournalWithFolder() {
+        User user = saveUser();
+        LocalDate date = LocalDate.of(2026, 4, 20);
+
+        journalRepository.save(buildJournalInFolder(user.getId(), date, 100L));
+        em.flush();
+        em.clear();
+
+        java.util.Optional<WorkoutJournal> result = journalRepository
+                .findFirstPreOnlyJournal(user.getId(), null, date);
 
         assertThat(result).isEmpty();
     }

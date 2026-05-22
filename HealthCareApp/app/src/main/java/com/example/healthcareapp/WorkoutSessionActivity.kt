@@ -32,6 +32,7 @@ class WorkoutSessionActivity : AppCompatActivity() {
     private var journalId: Long = -1L
     private var workoutDate: String = ""
     private var startedAt: String = ""
+    private var folderId: Long = -1L
 
     private val currentList get() = if (isPtMode) ptWorkoutList else personalWorkoutList
 
@@ -69,6 +70,7 @@ class WorkoutSessionActivity : AppCompatActivity() {
         journalId = intent.getLongExtra("JOURNAL_ID", -1L)
         workoutDate = intent.getStringExtra("WORKOUT_DATE") ?: ""
         startedAt = intent.getStringExtra("STARTED_AT") ?: ""
+        folderId = intent.getLongExtra("FOLDER_ID", -1L)
 
         setupRecyclerView()
         setupUI()
@@ -136,6 +138,7 @@ class WorkoutSessionActivity : AppCompatActivity() {
         intent.putExtra("JOURNAL_ID", journalId)
         intent.putExtra("WORKOUT_DATE", workoutDate)
         intent.putExtra("STARTED_AT", startedAt)
+        intent.putExtra("FOLDER_ID", folderId)
 
         val exercises = ArrayList(currentList.toExerciseRecords())
         intent.putExtra("EXERCISES", exercises)

@@ -196,7 +196,7 @@ class DiaryListActivity : AppCompatActivity() {
         rvDiaryList.layoutManager = LinearLayoutManager(this)
         diaryAdapter = DiaryAdapter(displayList, { item ->
             // 아이템 상세 클릭 시 처리
-        }, { position ->
+        }, { _, _ ->
             // 점 세개(옵션) 버튼 클릭 시 처리
         })
         rvDiaryList.adapter = diaryAdapter

@@ -48,6 +48,7 @@ data class CompleteJournalRequest(
     val workoutDate: String,
     val startedAt: String,
     val totalDurationSeconds: Int?,
+    val folderId: Long?,
     val postCondition: PostConditionDto,
     val painRecords: List<PainRecordDto>?,
     val exercises: List<ExerciseDto>,

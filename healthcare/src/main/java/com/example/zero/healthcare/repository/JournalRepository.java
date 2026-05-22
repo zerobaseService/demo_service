@@ -48,12 +48,21 @@ public interface JournalRepository extends JpaRepository<WorkoutJournal, Long> {
 
     @Query("SELECT j FROM WorkoutJournal j LEFT JOIN j.postCondition pc " +
            "WHERE j.authorId = :authorId AND j.workoutDate = :date AND pc IS NULL " +
-           "ORDER BY j.createdAt DESC")
-    List<WorkoutJournal> findPreOnlyJournals(
+           "AND j.folderId = :folderId ORDER BY j.createdAt DESC")
+    List<WorkoutJournal> findPreOnlyJournalsInFolder(
+            @Param("authorId") Long authorId, @Param("date") LocalDate date, @Param("folderId") Long folderId);
+
+    @Query("SELECT j FROM WorkoutJournal j LEFT JOIN j.postCondition pc " +
+           "WHERE j.authorId = :authorId AND j.workoutDate = :date AND pc IS NULL " +
+           "AND j.folderId IS NULL ORDER BY j.createdAt DESC")
+    List<WorkoutJournal> findPreOnlyJournalsUnfiled(
             @Param("authorId") Long authorId, @Param("date") LocalDate date);
 
-    default Optional<WorkoutJournal> findFirstPreOnlyJournal(Long authorId, LocalDate date) {
-        return findPreOnlyJournals(authorId, date).stream().findFirst();
+    default Optional<WorkoutJournal> findFirstPreOnlyJournal(Long authorId, Long folderId, LocalDate date) {
+        List<WorkoutJournal> results = (folderId != null)
+                ? findPreOnlyJournalsInFolder(authorId, date, folderId)
+                : findPreOnlyJournalsUnfiled(authorId, date);
+        return results.stream().findFirst();
     }
 
     @Modifying(clearAutomatically = true)
