@@ -197,7 +197,7 @@ public class JournalService {
             throw new IllegalArgumentException("from은 to보다 이전이어야 합니다.");
         }
 
-        userRepository.findById(userId)
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
 
         List<WorkoutJournal> journals;
@@ -205,12 +205,18 @@ public class JournalService {
             // folderId 지정: CLOSED 폴더면 빈 리스트 반환
             DiaryFolder folder = folderRepository.findById(folderId).orElse(null);
             if (folder == null || !folder.isActive()) return List.of();
+            // 폴더 멤버 여부 확인 — 비멤버는 조회 불가
+            boolean isMember = memberRepository.findByFolderAndUser(folder, user)
+                    .map(DiaryFolderMember::isActive)
+                    .orElse(false);
+            if (!isMember) throw new CoreException(ErrorCode.FORBIDDEN);
+            // 멤버 전체의 일지를 반환
             if (date != null) {
-                journals = journalRepository.findByAuthorIdAndFolderIdAndWorkoutDateOrderByCreatedAtDesc(userId, folderId, date);
+                journals = journalRepository.findByFolderIdAndWorkoutDateOrderByCreatedAtDesc(folderId, date);
             } else if (from != null) {
-                journals = journalRepository.findByAuthorIdAndFolderIdAndWorkoutDateBetweenOrderByWorkoutDateDescCreatedAtDesc(userId, folderId, from, to);
+                journals = journalRepository.findByFolderIdAndWorkoutDateBetweenOrderByWorkoutDateDescCreatedAtDesc(folderId, from, to);
             } else {
-                journals = journalRepository.findByAuthorIdAndFolderIdOrderByWorkoutDateDescCreatedAtDesc(userId, folderId);
+                journals = journalRepository.findByFolderIdOrderByWorkoutDateDescCreatedAtDesc(folderId);
             }
         } else if (unfiled) {
             // unfiled: folderId IS NULL 일지만

@@ -280,7 +280,7 @@ class DiaryMainFragment : Fragment() {
                 if (data.isNullOrEmpty()) {
                     showState(DiaryState.EMPTY)
                 } else {
-                    val items = data.map { journal ->
+                        val items = data.map { journal ->
                         DiaryItem(
                             id = journal.journalId.toString(),
                             date = formatWorkoutDate(journal.workoutDate),

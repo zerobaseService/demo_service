@@ -17,6 +17,7 @@ public class JournalSummaryDto {
 
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private final LocalDateTime createdAt;
+    private final Long authorId;
     private final boolean postRecorded;
     private final Integer preOverallCondition;
     private final String contentPreview;
@@ -25,6 +26,7 @@ public class JournalSummaryDto {
 
     public JournalSummaryDto(WorkoutJournal journal) {
         this.journalId = journal.getId();
+        this.authorId = journal.getAuthorId();
         this.workoutDate = journal.getWorkoutDate();
         this.createdAt = journal.getCreatedAt();
         this.postRecorded = journal.isCompleted();
