@@ -5,6 +5,5 @@ data class DiaryItem(
     val id: String,
     val date: String,
     val title: String,
-    val emojiResId: Int,
-    val authorLabel: String? = null
+    val emojiResId: Int
 )
