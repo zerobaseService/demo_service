@@ -5,5 +5,6 @@ data class DiaryItem(
     val id: String,
     val date: String,
     val title: String,
-    val emojiResId: Int
+    val emojiResId: Int,
+    val hasImage: Boolean = false
 )

@@ -145,7 +145,7 @@ class DiaryListFragment : Fragment() {
             setHasFixedSize(true)
         }
 
-        diaryAdapter = DiaryAdapter(displayList, { _ -> }, { position -> })
+        diaryAdapter = DiaryAdapter(displayList, { _ -> }, { _, _ -> })
 
         rvDiaryList.apply {
             layoutManager = LinearLayoutManager(requireContext())

@@ -9,6 +9,7 @@ import com.example.healthcareapp.data.JournalSummaryResponse
 import com.example.healthcareapp.data.UpdateJournalRequest
 import retrofit2.Call
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -38,4 +39,7 @@ interface JournalApiService {
         @Path("id") journalId: Long,
         @Body request: UpdateJournalRequest
     ): Call<ApiResponse<Any>>
+
+    @DELETE("/api/journals/{id}")
+    fun deleteJournal(@Path("id") journalId: Long): Call<ApiResponse<Void>>
 }

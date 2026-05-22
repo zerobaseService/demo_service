@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.PopupWindow
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -26,6 +27,7 @@ import com.example.healthcareapp.data.JournalSummaryResponse
 import com.example.healthcareapp.network.RetrofitClient
 import com.example.healthcareapp.data.ApiResponse
 import com.example.healthcareapp.sheet.AddEntrySheet
+import com.example.healthcareapp.sheet.JournalDeleteDialog
 import com.example.healthcareapp.utils.DateUtils
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import retrofit2.Call
@@ -125,7 +127,9 @@ class DiaryMainFragment : Fragment() {
                 putExtra("JOURNAL_ID", journalId)
             }
             startActivity(intent)
-        }, { _ -> })
+        }, { item, anchor ->
+            showItemPopup(item, anchor)
+        })
         rvDiaryList.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = diaryAdapter
@@ -187,7 +191,9 @@ class DiaryMainFragment : Fragment() {
             }
 
             exerciseStartBtn.setOnClickListener {
-                val intent = Intent(requireContext(), WorkoutSessionActivity::class.java)
+                val intent = Intent(requireContext(), WorkoutSessionActivity::class.java).apply {
+                    putExtra("FOLDER_ID", folderId)
+                }
                 startActivity(intent)
             }
 
@@ -203,7 +209,9 @@ class DiaryMainFragment : Fragment() {
                         startActivity(intent)
                     },
                     onExerciseStartClick = {
-                        val intent = Intent(requireContext(), WorkoutSessionActivity::class.java)
+                        val intent = Intent(requireContext(), WorkoutSessionActivity::class.java).apply {
+                            putExtra("FOLDER_ID", folderId)
+                        }
                         startActivity(intent)
                     }
                 ).show(requireContext(), anchor)
@@ -285,7 +293,8 @@ class DiaryMainFragment : Fragment() {
                             id = journal.journalId.toString(),
                             date = formatWorkoutDate(journal.workoutDate),
                             title = journal.workoutType ?: "개인운동",
-                            emojiResId = emojiList[(journal.journalId % emojiList.size).toInt()]
+                            emojiResId = emojiList[(journal.journalId % emojiList.size).toInt()],
+                            hasImage = journal.hasImage
                         )
                     }
                     diaryAdapter.updateData(items)
@@ -318,6 +327,72 @@ class DiaryMainFragment : Fragment() {
         } catch (e: Exception) {
             isoDate
         }
+    }
+
+    private fun showItemPopup(item: DiaryItem, anchor: View) {
+        val popupView = LayoutInflater.from(requireContext())
+            .inflate(R.layout.popup_diary_actions, null)
+
+        val popup = PopupWindow(
+            popupView,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            true
+        ).apply {
+            elevation = 0f
+            setBackgroundDrawable(null)
+        }
+
+        val ivEmotion = (anchor.parent?.parent as? ViewGroup)?.findViewById<ImageView>(R.id.iv_emotion)
+        val originalVisibility = ivEmotion?.visibility ?: View.GONE
+        ivEmotion?.visibility = View.INVISIBLE
+
+        popup.setOnDismissListener {
+            ivEmotion?.visibility = originalVisibility
+        }
+
+        popupView.findViewById<TextView>(R.id.popup_action_delete).setOnClickListener {
+            popup.dismiss()
+            JournalDeleteDialog(item.date) { deleteJournal(item) }
+                .show(parentFragmentManager, "JournalDeleteDialog")
+        }
+
+        popupView.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        val xOffset = -(popupView.measuredWidth - anchor.width)
+        popup.showAsDropDown(anchor, xOffset, 0)
+    }
+
+    private fun deleteJournal(item: DiaryItem) {
+        val journalId = item.id.toLongOrNull() ?: return
+
+        RetrofitClient.journalService.deleteJournal(journalId)
+            .enqueue(object : retrofit2.Callback<com.example.healthcareapp.data.ApiResponse<Void>> {
+                override fun onResponse(
+                    call: retrofit2.Call<com.example.healthcareapp.data.ApiResponse<Void>>,
+                    response: retrofit2.Response<com.example.healthcareapp.data.ApiResponse<Void>>
+                ) {
+                    if (!isAdded) return
+                    if (response.isSuccessful) {
+                        diaryAdapter.removeItem(item)
+                        if (diaryAdapter.itemCount == 0) showState(DiaryState.EMPTY)
+                        Toast.makeText(requireContext(), "일지가 삭제되었습니다.", Toast.LENGTH_SHORT).show()
+                    } else {
+                        when (response.code()) {
+                            401 -> Toast.makeText(requireContext(), "로그인이 만료되었습니다. 다시 로그인해주세요.", Toast.LENGTH_SHORT).show()
+                            403 -> Toast.makeText(requireContext(), "삭제 권한이 없습니다.", Toast.LENGTH_SHORT).show()
+                            else -> Toast.makeText(requireContext(), "삭제에 실패했습니다.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+
+                override fun onFailure(
+                    call: retrofit2.Call<com.example.healthcareapp.data.ApiResponse<Void>>,
+                    t: Throwable
+                ) {
+                    if (!isAdded) return
+                    Toast.makeText(requireContext(), "네트워크 오류가 발생했습니다.", Toast.LENGTH_SHORT).show()
+                }
+            })
     }
 
     private enum class DiaryState { LOADING, CONTENT, EMPTY, ERROR }
