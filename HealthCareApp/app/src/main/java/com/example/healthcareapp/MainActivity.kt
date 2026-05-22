@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
         auth = FirebaseAuth.getInstance()
 
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken("603320176823-n5g6pg9a42qi2dobligutvqcdpef8ej3.apps.googleusercontent.com")
+            .requestIdToken("76197716489-jur4fdvep8o5e60mm574gbrf7d23c2lf.apps.googleusercontent.com")
             .requestEmail()
             .build()
 
