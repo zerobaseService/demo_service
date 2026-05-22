@@ -32,7 +32,7 @@ class DiaryAdapter(
 
         fun bind(item: DiaryItem, position: Int) {
             tvMainText.text = item.date
-            tvSubText.text = item.title
+            tvSubText.text = if (item.authorLabel != null) "${item.authorLabel} · ${item.title}" else item.title
 
             // 왼쪽 띠 색상은 순차적으로 적용
             val targetColor = stripeColors[position % stripeColors.size]

@@ -63,6 +63,7 @@ data class JournalCreateResponse(
 
 data class JournalSummaryResponse(
     val journalId: Long,
+    val authorId: Long,
     val workoutDate: String,
     val createdAt: String,
     val postRecorded: Boolean,

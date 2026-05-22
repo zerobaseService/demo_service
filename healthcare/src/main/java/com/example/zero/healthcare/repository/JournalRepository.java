@@ -29,6 +29,14 @@ public interface JournalRepository extends JpaRepository<WorkoutJournal, Long> {
     List<WorkoutJournal> findByAuthorIdAndFolderIdAndWorkoutDateBetweenOrderByWorkoutDateDescCreatedAtDesc(
             Long authorId, Long folderId, LocalDate from, LocalDate to);
 
+    // folderId 지정 케이스 — 멤버 전체 조회 (authorId 무관)
+    List<WorkoutJournal> findByFolderIdOrderByWorkoutDateDescCreatedAtDesc(Long folderId);
+
+    List<WorkoutJournal> findByFolderIdAndWorkoutDateOrderByCreatedAtDesc(Long folderId, LocalDate workoutDate);
+
+    List<WorkoutJournal> findByFolderIdAndWorkoutDateBetweenOrderByWorkoutDateDescCreatedAtDesc(
+            Long folderId, LocalDate from, LocalDate to);
+
     // unfiled (folderId IS NULL) 케이스
     List<WorkoutJournal> findByAuthorIdAndFolderIdIsNullOrderByWorkoutDateDescCreatedAtDesc(Long authorId);
 

@@ -280,12 +280,19 @@ class DiaryMainFragment : Fragment() {
                 if (data.isNullOrEmpty()) {
                     showState(DiaryState.EMPTY)
                 } else {
+                    val myUserId = requireContext()
+                        .getSharedPreferences("auth_prefs", android.content.Context.MODE_PRIVATE)
+                        .getLong("user_id", -1L)
                     val items = data.map { journal ->
+                        val authorLabel = if (isSharedMode) {
+                            if (journal.authorId == myUserId) "나" else "상대방"
+                        } else null
                         DiaryItem(
                             id = journal.journalId.toString(),
                             date = formatWorkoutDate(journal.workoutDate),
                             title = journal.workoutType ?: "개인운동",
-                            emojiResId = emojiList[(journal.journalId % emojiList.size).toInt()]
+                            emojiResId = emojiList[(journal.journalId % emojiList.size).toInt()],
+                            authorLabel = authorLabel
                         )
                     }
                     diaryAdapter.updateData(items)
