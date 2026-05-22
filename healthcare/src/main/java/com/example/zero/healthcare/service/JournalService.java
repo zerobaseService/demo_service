@@ -104,7 +104,7 @@ public class JournalService {
 
         // 해당 날짜의 미완료(PRE-only) 일지를 조회 → 없으면 빈 일지 신규 생성
         WorkoutJournal journal = journalRepository
-                .findFirstPreOnlyJournal(userId, request.getWorkoutDate())
+                .findFirstPreOnlyJournal(userId, request.getFolderId(), request.getWorkoutDate())
                 .orElseGet(() -> {
                     WorkoutJournal newJournal = WorkoutJournal.builder()
                             .authorId(userId)

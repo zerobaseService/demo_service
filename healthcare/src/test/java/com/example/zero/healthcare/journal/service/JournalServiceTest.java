@@ -510,7 +510,7 @@ class JournalServiceTest {
         User user = new User("a@b.com", "t", "n");
         WorkoutJournal journal = stubSavedJournal(validDate());
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
-        given(journalRepository.findFirstPreOnlyJournal(1L, validDate()))
+        given(journalRepository.findFirstPreOnlyJournal(1L, null, validDate()))
                 .willReturn(Optional.of(journal));
 
         CompleteJournalRequest req = new CompleteJournalRequest();
@@ -528,7 +528,7 @@ class JournalServiceTest {
     void completeByLookup_noPreJournal_insertsNewCompletedJournal() {
         User user = new User("a@b.com", "t", "n");
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
-        given(journalRepository.findFirstPreOnlyJournal(1L, validDate()))
+        given(journalRepository.findFirstPreOnlyJournal(1L, null, validDate()))
                 .willReturn(Optional.empty());
         given(journalRepository.save(any())).willAnswer(inv -> inv.getArgument(0));
 
@@ -554,7 +554,7 @@ class JournalServiceTest {
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
         given(folderRepository.findById(10L)).willReturn(Optional.of(folder));
         given(memberRepository.findByFolderAndUser(folder, user)).willReturn(Optional.of(activeMember));
-        given(journalRepository.findFirstPreOnlyJournal(1L, validDate())).willReturn(Optional.empty());
+        given(journalRepository.findFirstPreOnlyJournal(1L, 10L, validDate())).willReturn(Optional.empty());
         given(journalRepository.save(any())).willAnswer(inv -> inv.getArgument(0));
 
         CompleteJournalRequest req = new CompleteJournalRequest();
@@ -594,7 +594,7 @@ class JournalServiceTest {
     void completeByLookup_withExercises_savesExercises() {
         User user = new User("a@b.com", "t", "n");
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
-        given(journalRepository.findFirstPreOnlyJournal(1L, validDate())).willReturn(Optional.empty());
+        given(journalRepository.findFirstPreOnlyJournal(1L, null, validDate())).willReturn(Optional.empty());
         given(journalRepository.save(any())).willAnswer(inv -> inv.getArgument(0));
 
         ExerciseDto exerciseDto = new ExerciseDto();
@@ -624,7 +624,7 @@ class JournalServiceTest {
     void completeByLookup_fractionalWeight_savesPrecisely() {
         User user = new User("a@b.com", "t", "n");
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
-        given(journalRepository.findFirstPreOnlyJournal(1L, validDate())).willReturn(Optional.empty());
+        given(journalRepository.findFirstPreOnlyJournal(1L, null, validDate())).willReturn(Optional.empty());
         given(journalRepository.save(any())).willAnswer(inv -> inv.getArgument(0));
 
         ExerciseDto exerciseDto = new ExerciseDto();
@@ -654,7 +654,7 @@ class JournalServiceTest {
     void completeByLookup_cardioExercise_savesDurationMinutes() {
         User user = new User("a@b.com", "t", "n");
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
-        given(journalRepository.findFirstPreOnlyJournal(1L, validDate())).willReturn(Optional.empty());
+        given(journalRepository.findFirstPreOnlyJournal(1L, null, validDate())).willReturn(Optional.empty());
         given(journalRepository.save(any())).willAnswer(inv -> inv.getArgument(0));
 
         ExerciseDto exerciseDto = new ExerciseDto();
@@ -685,7 +685,7 @@ class JournalServiceTest {
     void completeByLookup_strengthExercise_durationMinutesIsNull() {
         User user = new User("a@b.com", "t", "n");
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
-        given(journalRepository.findFirstPreOnlyJournal(1L, validDate())).willReturn(Optional.empty());
+        given(journalRepository.findFirstPreOnlyJournal(1L, null, validDate())).willReturn(Optional.empty());
         given(journalRepository.save(any())).willAnswer(inv -> inv.getArgument(0));
 
         ExerciseDto exerciseDto = new ExerciseDto();
@@ -716,7 +716,7 @@ class JournalServiceTest {
         User user = new User("a@b.com", "t", "n");
         WorkoutJournal journal = stubSavedJournal(validDate());
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
-        given(journalRepository.findFirstPreOnlyJournal(1L, validDate()))
+        given(journalRepository.findFirstPreOnlyJournal(1L, null, validDate()))
                 .willReturn(Optional.of(journal));
 
         CompleteJournalRequest req = new CompleteJournalRequest();
@@ -774,7 +774,7 @@ class JournalServiceTest {
         existingJournal.setPreCondition(pre);
 
         given(userRepository.findById(1L)).willReturn(Optional.of(new User("a@b.com", "t", "n")));
-        given(journalRepository.findFirstPreOnlyJournal(1L, validDate())).willReturn(Optional.of(existingJournal));
+        given(journalRepository.findFirstPreOnlyJournal(1L, null, validDate())).willReturn(Optional.of(existingJournal));
 
         CompleteJournalRequest req = new CompleteJournalRequest();
         req.setWorkoutDate(validDate());
@@ -791,7 +791,7 @@ class JournalServiceTest {
     @DisplayName("completeByLookup - 신규 생성 분기는 request의 startedAt을 저장한다")
     void completeByLookup_newJournal_storesStartedAtFromRequest() {
         given(userRepository.findById(1L)).willReturn(Optional.of(new User("a@b.com", "t", "n")));
-        given(journalRepository.findFirstPreOnlyJournal(1L, validDate())).willReturn(Optional.empty());
+        given(journalRepository.findFirstPreOnlyJournal(1L, null, validDate())).willReturn(Optional.empty());
         given(journalRepository.save(any())).willAnswer(inv -> inv.getArgument(0));
 
         LocalDateTime startedAt = LocalDateTime.of(2026, 4, 20, 9, 0);

@@ -24,7 +24,7 @@ public class CompleteJournalRequest {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate workoutDate;
 
-    @NotNull @PastOrPresent
+    @NotNull
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime startedAt;
 
