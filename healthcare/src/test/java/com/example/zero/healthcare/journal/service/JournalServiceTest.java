@@ -314,16 +314,20 @@ class JournalServiceTest {
     @Test
     @DisplayName("folderId 지정 조회는 폴더 스코프 Repository 메서드를 호출한다")
     void getMyJournals_folderIdSpecified_callsFolderScopedRepository() {
-        given(userRepository.findById(1L)).willReturn(Optional.of(new User("a@b.com", "t", "n")));
-        given(folderRepository.findById(10L)).willReturn(Optional.of(DiaryFolder.create("test folder")));
+        User user = new User("a@b.com", "t", "n");
+        DiaryFolder folder = DiaryFolder.create("test folder");
+        DiaryFolderMember activeMember = DiaryFolderMember.join(folder, user);
+        given(userRepository.findById(1L)).willReturn(Optional.of(user));
+        given(folderRepository.findById(10L)).willReturn(Optional.of(folder));
+        given(memberRepository.findByFolderAndUser(folder, user)).willReturn(Optional.of(activeMember));
         LocalDate date = LocalDate.of(2026, 4, 20);
-        given(journalRepository.findByAuthorIdAndFolderIdAndWorkoutDateOrderByCreatedAtDesc(1L, 10L, date))
+        given(journalRepository.findByFolderIdAndWorkoutDateOrderByCreatedAtDesc(10L, date))
                 .willReturn(List.of());
 
         List<JournalSummaryDto> result = journalService.getMyJournals(1L, date, null, null, 10L, false);
 
         assertThat(result).isEmpty();
-        verify(journalRepository).findByAuthorIdAndFolderIdAndWorkoutDateOrderByCreatedAtDesc(1L, 10L, date);
+        verify(journalRepository).findByFolderIdAndWorkoutDateOrderByCreatedAtDesc(10L, date);
     }
 
     @Test
