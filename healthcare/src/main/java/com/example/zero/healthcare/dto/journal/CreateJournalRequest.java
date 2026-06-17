@@ -32,7 +32,7 @@ public class CreateJournalRequest {
     @Valid
     private List<PainRecordDto> painRecords;
 
-    @NotNull
+    @NotNull @PastOrPresent
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime startedAt;
 
